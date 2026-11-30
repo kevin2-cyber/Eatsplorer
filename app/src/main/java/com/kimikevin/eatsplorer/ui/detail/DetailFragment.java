@@ -32,6 +32,9 @@ import dagger.hilt.android.AndroidEntryPoint;
 @AndroidEntryPoint
 public class DetailFragment extends Fragment {
 
+    /** How far (in dp) to pull the toolbar up into the status bar area. */
+    private static final float TOOLBAR_TOP_OFFSET_DP = 11f;
+
     private FragmentDetailBinding binding;
     private DetailViewModel viewModel;
     private Restaurant restaurant;
@@ -49,8 +52,9 @@ public class DetailFragment extends Fragment {
 
         // Apply window insets to toolbar to account for status bar
         ViewCompat.setOnApplyWindowInsetsListener(binding.toolbar, (v, insets) -> {
-            int statusBarHeight = insets.getInsets(WindowInsetsCompat.Type.statusBars()).top -32;
-            v.setPadding(0, statusBarHeight, 0, 0);
+            int statusBarHeight = insets.getInsets(WindowInsetsCompat.Type.statusBars()).top;
+            int offsetPx = Math.round(TOOLBAR_TOP_OFFSET_DP * v.getResources().getDisplayMetrics().density);
+            v.setPadding(0, Math.max(0, statusBarHeight - offsetPx), 0, 0);
             return insets;
         });
 
