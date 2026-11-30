@@ -5,7 +5,7 @@ import androidx.lifecycle.MediatorLiveData;
 import androidx.lifecycle.MutableLiveData;
 import androidx.lifecycle.ViewModel;
 
-import com.kimikevin.eatsplorer.data.remote.model.PlaceDetailsResponse;
+import com.kimikevin.eatsplorer.data.remote.model.GeoapifyPlace;
 import com.kimikevin.eatsplorer.data.repository.RestaurantRepository;
 
 import javax.inject.Inject;
@@ -16,8 +16,8 @@ import dagger.hilt.android.lifecycle.HiltViewModel;
 public class DetailViewModel extends ViewModel {
     private final RestaurantRepository repository;
 
-    private final MutableLiveData<PlaceDetailsResponse> _details = new MutableLiveData<>();
-    public LiveData<PlaceDetailsResponse> details = _details;
+    private final MutableLiveData<GeoapifyPlace> _details = new MutableLiveData<>();
+    public LiveData<GeoapifyPlace> details = _details;
 
     private final MediatorLiveData<Boolean> _isLoading = new MediatorLiveData<>();
     public LiveData<Boolean> isLoading = _isLoading;

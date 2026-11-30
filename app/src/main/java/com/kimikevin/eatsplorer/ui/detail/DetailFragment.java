@@ -20,12 +20,16 @@ import com.bumptech.glide.load.DataSource;
 import com.bumptech.glide.load.engine.GlideException;
 import com.bumptech.glide.request.RequestListener;
 import com.bumptech.glide.request.target.Target;
+import com.kimikevin.eatsplorer.R;
 import com.kimikevin.eatsplorer.databinding.FragmentDetailBinding;
-import com.kimikevin.eatsplorer.data.remote.model.PlaceDetailsResponse;
+import com.kimikevin.eatsplorer.data.remote.model.GeoapifyPlace;
 import com.kimikevin.eatsplorer.model.Restaurant;
 
 import java.util.Objects;
 
+import dagger.hilt.android.AndroidEntryPoint;
+
+@AndroidEntryPoint
 public class DetailFragment extends Fragment {
 
     private FragmentDetailBinding binding;
@@ -45,7 +49,7 @@ public class DetailFragment extends Fragment {
 
         // Apply window insets to toolbar to account for status bar
         ViewCompat.setOnApplyWindowInsetsListener(binding.toolbar, (v, insets) -> {
-            int statusBarHeight = insets.getInsets(WindowInsetsCompat.Type.statusBars()).top;
+            int statusBarHeight = insets.getInsets(WindowInsetsCompat.Type.statusBars()).top -32;
             v.setPadding(0, statusBarHeight, 0, 0);
             return insets;
         });
@@ -78,17 +82,20 @@ public class DetailFragment extends Fragment {
                     .listener(new RequestListener<>() {
                         @Override
                         public boolean onLoadFailed(@Nullable GlideException e, Object model, Target<Drawable> target, boolean isFirstResource) {
-                            binding.pbDetail.setVisibility(View.GONE);
+                            if (binding != null) binding.pbDetail.setVisibility(View.GONE);
                             return false;
                         }
 
                         @Override
                         public boolean onResourceReady(Drawable resource, Object model, Target<Drawable> target, DataSource dataSource, boolean isFirstResource) {
-                            binding.pbDetail.setVisibility(View.GONE);
+                            if (binding != null) binding.pbDetail.setVisibility(View.GONE);
                             return false;
                         }
                     })
+                    .error(R.drawable.bg_restaurant_placeholder)
                     .into(binding.ivRestaurantDetail);
+        } else {
+            binding.ivRestaurantDetail.setImageResource(R.drawable.bg_restaurant_placeholder);
         }
     }
 
@@ -119,16 +126,21 @@ public class DetailFragment extends Fragment {
         });
     }
 
-    private void updateUI(PlaceDetailsResponse details) {
-        binding.tvDetailPhone.setText(details.getNationalPhoneNumber() != null ? 
-                details.getNationalPhoneNumber() : "No phone number available");
-        
-        binding.tvDetailWebsite.setText(details.getWebsiteUri() != null ? 
-                details.getWebsiteUri() : "No website available");
-        
-        binding.tvDetailStatus.setText(details.isOpenNow() ? "Open Now" : "Closed");
-        binding.tvDetailStatus.setTextColor(getResources().getColor(details.isOpenNow() ? 
-                android.R.color.holo_green_dark : android.R.color.holo_red_dark, null));
+    private void updateUI(GeoapifyPlace details) {
+        String description = PlaceDescriptionBuilder.build(details);
+        binding.tvDetailDescription.setText(description != null ?
+                description : getString(R.string.no_description_available));
+
+        binding.tvDetailPhone.setText(details.getPhone() != null ?
+                details.getPhone() : getString(R.string.no_phone_available));
+
+        binding.tvDetailWebsite.setText(details.getWebsite() != null ?
+                details.getWebsite() : getString(R.string.no_website_available));
+
+        // Geoapify returns raw OSM opening hours (e.g. "Mo-Fr 10:00-22:00"), not an open/closed flag
+        binding.tvDetailStatus.setText(details.getOpeningHours() != null ?
+                getString(R.string.opening_hours_format, details.getOpeningHours())
+                : getString(R.string.no_opening_hours_available));
     }
 
     @Override

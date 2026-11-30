@@ -1,6 +1,5 @@
 plugins {
     alias(libs.plugins.android.application)
-    alias(libs.plugins.google.android.libraries.mapsplatform.secrets.gradle.plugin)
     alias(libs.plugins.androidx.navigation.safeargs)
     alias(libs.plugins.hilt.android)
 }
@@ -25,8 +24,7 @@ android {
             properties.load(rootProject.file('local.properties').newDataInputStream())
         }
 
-        manifestPlaceholders["googleMapsApiKey"] = properties.getProperty('GMP_KEY', "")
-        buildConfigField "String", "GOOGLE_MAPS_API_KEY", "\"${properties.getProperty('GMP_KEY', "")}\""
+        buildConfigField "String", "GEOAPIFY_API_KEY", "\"${properties.getProperty('GEOAPIFY_API_KEY', "")}\""
     }
 
     buildTypes {
@@ -80,10 +78,11 @@ dependencies {
     implementation libs.dotsindicator
     implementation libs.androidx.swiperefreshlayout
 
-    // Google Play Services
+    // Location
     implementation libs.play.services.location
-    implementation libs.play.services.maps
-    implementation libs.places
+
+    // Maps (MapLibre rendering Geoapify tiles)
+    implementation libs.maplibre.android.sdk
 
     // hilt
     implementation libs.hilt.android

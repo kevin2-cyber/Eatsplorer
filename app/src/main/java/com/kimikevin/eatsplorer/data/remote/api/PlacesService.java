@@ -1,32 +1,34 @@
 package com.kimikevin.eatsplorer.data.remote.api;
 
-import com.kimikevin.eatsplorer.data.remote.model.NearbySearchRequest;
-import com.kimikevin.eatsplorer.data.remote.model.NearbySearchResponse;
-import com.kimikevin.eatsplorer.data.remote.model.PlaceDetailsResponse;
+import com.kimikevin.eatsplorer.data.remote.model.PlacesResponse;
 
 import retrofit2.Call;
-import retrofit2.http.Body;
 import retrofit2.http.GET;
-import retrofit2.http.Header;
-import retrofit2.http.POST;
-import retrofit2.http.Path;
+import retrofit2.http.Query;
 
+/**
+ * Geoapify Places API endpoints.
+ * See https://apidocs.geoapify.com/docs/places/ and https://apidocs.geoapify.com/docs/place-details/
+ */
 public interface PlacesService {
-    String LIST_FIELD_MASK = "places.id,places.displayName,places.formattedAddress,places.location,places.photos,places.primaryTypeDisplayName,places.rating";
+    String RESTAURANT_CATEGORY = "catering.restaurant";
+    String CONDITION_NAMED = "named";
 
-    @POST("v1/places:searchNearby")
-    Call<NearbySearchResponse> searchNearby(
-            @Header("X-Goog-Api-Key") String apiKey,
-            @Header("X-Goog-FieldMask") String fieldMask,
-            @Body NearbySearchRequest request
+    @GET("v2/places")
+    Call<PlacesResponse> searchNearby(
+            @Query("categories") String categories,
+            @Query("conditions") String conditions,
+            @Query("filter") String filter,
+            @Query("bias") String bias,
+            @Query("limit") int limit,
+            @Query("lang") String language,
+            @Query("apiKey") String apiKey
     );
 
-    String DETAILS_FIELD_MASK = "nationalPhoneNumber,websiteUri,regularOpeningHours";
-    @GET("v1/places/{placeId}")
-    Call<PlaceDetailsResponse> getPlaceDetails(
-            @Path("placeId") String placeId,
-            @Header("X-Goog-Api-Key") String apiKey,
-            @Header("X-Goog-FieldMask") String fieldMask,
-            @Header("X-Goog-LanguageCode") String languageCode
+    @GET("v2/place-details")
+    Call<PlacesResponse> getPlaceDetails(
+            @Query("id") String placeId,
+            @Query("lang") String language,
+            @Query("apiKey") String apiKey
     );
 }

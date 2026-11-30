@@ -1,6 +1,7 @@
 package com.kimikevin.eatsplorer.ui.common;
 
 import android.view.LayoutInflater;
+import android.view.View;
 import android.view.ViewGroup;
 
 import androidx.annotation.NonNull;
@@ -92,11 +93,19 @@ public class RestaurantAdapter extends RecyclerView.Adapter<RestaurantAdapter.Re
                          OnFavoriteClickListener favoriteListener) {
             binding.tvRestaurantName.setText(restaurant.name());
             binding.tvRestaurantCategory.setText(restaurant.category());
-            binding.tvRestaurantRating.setText(
-                    itemView.getContext().getString(R.string.rating_format, restaurant.rating()));
+            if (restaurant.rating() > 0) {
+                binding.tvRestaurantRating.setVisibility(View.VISIBLE);
+                binding.tvRestaurantRating.setText(
+                        itemView.getContext().getString(R.string.rating_format, restaurant.rating()));
+            } else {
+                binding.tvRestaurantRating.setVisibility(View.GONE);
+            }
 
             Glide.with(binding.ivRestaurant)
                     .load(restaurant.photoRef())
+                    .placeholder(R.drawable.bg_restaurant_placeholder)
+                    .error(R.drawable.bg_restaurant_placeholder)
+                    .fallback(R.drawable.bg_restaurant_placeholder)
                     .into(binding.ivRestaurant);
 
             boolean isFav = favoriteIds.contains(restaurant.id());

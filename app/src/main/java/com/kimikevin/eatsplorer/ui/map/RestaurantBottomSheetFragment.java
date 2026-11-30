@@ -45,12 +45,16 @@ public class RestaurantBottomSheetFragment extends BottomSheetDialogFragment {
         if (restaurant == null) return;
 
         binding.tvSheetName.setText(restaurant.name());
-        binding.tvSheetCategoryRating.setText(
-                getString(R.string.rating_format, restaurant.rating()) + "  •  " + restaurant.category());
+        binding.tvSheetCategoryRating.setText(restaurant.rating() > 0
+                ? getString(R.string.rating_format, restaurant.rating()) + "  •  " + restaurant.category()
+                : restaurant.category());
         binding.tvSheetAddress.setText(restaurant.address());
 
         Glide.with(binding.ivSheetPhoto)
                 .load(restaurant.photoRef())
+                .placeholder(R.drawable.bg_restaurant_placeholder)
+                .error(R.drawable.bg_restaurant_placeholder)
+                .fallback(R.drawable.bg_restaurant_placeholder)
                 .into(binding.ivSheetPhoto);
 
         binding.btnViewDetails.setOnClickListener(v -> {

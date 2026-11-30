@@ -1,9 +1,11 @@
 package com.kimikevin.eatsplorer.ui.map;
 
 import android.Manifest;
+import android.annotation.SuppressLint;
 import android.content.pm.PackageManager;
 import android.graphics.Bitmap;
 import android.graphics.Canvas;
+import android.graphics.PointF;
 import android.graphics.drawable.Drawable;
 import android.os.Bundle;
 import android.view.LayoutInflater;
@@ -15,35 +17,55 @@ import androidx.activity.result.contract.ActivityResultContracts;
 import androidx.annotation.NonNull;
 import androidx.annotation.Nullable;
 import androidx.appcompat.content.res.AppCompatResources;
-import androidx.core.app.ActivityCompat;
 import androidx.core.content.ContextCompat;
 import androidx.fragment.app.Fragment;
 import androidx.lifecycle.ViewModelProvider;
 
 import com.google.android.gms.location.FusedLocationProviderClient;
 import com.google.android.gms.location.LocationServices;
-import com.google.android.gms.maps.CameraUpdateFactory;
-import com.google.android.gms.maps.GoogleMap;
-import com.google.android.gms.maps.OnMapReadyCallback;
-import com.google.android.gms.maps.SupportMapFragment;
-import com.google.android.gms.maps.model.BitmapDescriptor;
-import com.google.android.gms.maps.model.BitmapDescriptorFactory;
-import com.google.android.gms.maps.model.LatLng;
-import com.google.android.gms.maps.model.Marker;
-import com.google.android.gms.maps.model.MarkerOptions;
+import com.kimikevin.eatsplorer.BuildConfig;
 import com.kimikevin.eatsplorer.R;
 import com.kimikevin.eatsplorer.databinding.FragmentMapBinding;
 import com.kimikevin.eatsplorer.model.Restaurant;
 import com.kimikevin.eatsplorer.ui.home.HomeViewModel;
 
-import java.util.List;
+import org.maplibre.android.MapLibre;
+import org.maplibre.android.camera.CameraUpdateFactory;
+import org.maplibre.android.geometry.LatLng;
+import org.maplibre.android.location.LocationComponent;
+import org.maplibre.android.location.LocationComponentActivationOptions;
+import org.maplibre.android.location.modes.CameraMode;
+import org.maplibre.android.location.modes.RenderMode;
+import org.maplibre.android.maps.MapLibreMap;
+import org.maplibre.android.maps.Style;
+import org.maplibre.android.style.layers.Property;
+import org.maplibre.android.style.layers.PropertyFactory;
+import org.maplibre.android.style.layers.SymbolLayer;
+import org.maplibre.android.style.sources.GeoJsonSource;
+import org.maplibre.geojson.Feature;
+import org.maplibre.geojson.FeatureCollection;
+import org.maplibre.geojson.Point;
 
-public class MapFragment extends Fragment implements OnMapReadyCallback {
+import java.util.ArrayList;
+import java.util.HashMap;
+import java.util.List;
+import java.util.Map;
+
+public class MapFragment extends Fragment {
+
+    private static final String STYLE_URL =
+            "https://maps.geoapify.com/v1/styles/osm-bright/style.json?apiKey=" + BuildConfig.GEOAPIFY_API_KEY;
+    private static final String PIN_IMAGE_ID = "restaurant-pin";
+    private static final String SOURCE_ID = "restaurants-source";
+    private static final String LAYER_ID = "restaurants-layer";
+    private static final String PROP_ID = "id";
 
     private FragmentMapBinding binding;
-    private GoogleMap mMap;
+    private MapLibreMap map;
+    private Style mapStyle;
     private HomeViewModel viewModel;
     private FusedLocationProviderClient fusedLocationClient;
+    private final Map<String, Restaurant> restaurantsById = new HashMap<>();
 
     private final ActivityResultLauncher<String[]> locationPermissionRequest =
             registerForActivityResult(new ActivityResultContracts.RequestMultiplePermissions(), result -> {
@@ -65,6 +87,8 @@ public class MapFragment extends Fragment implements OnMapReadyCallback {
     @Override
     public View onCreateView(@NonNull LayoutInflater inflater, @Nullable ViewGroup container,
                              @Nullable Bundle savedInstanceState) {
+        // MapLibre must be initialised before the MapView is inflated
+        MapLibre.getInstance(requireContext().getApplicationContext());
         binding = FragmentMapBinding.inflate(inflater, container, false);
         return binding.getRoot();
     }
@@ -72,24 +96,34 @@ public class MapFragment extends Fragment implements OnMapReadyCallback {
     @Override
     public void onViewCreated(@NonNull View view, @Nullable Bundle savedInstanceState) {
         super.onViewCreated(view, savedInstanceState);
-        SupportMapFragment mapFragment = (SupportMapFragment) getChildFragmentManager()
-                .findFragmentById(R.id.map);
-        if (mapFragment != null) {
-            mapFragment.getMapAsync(this);
-        }
+        binding.mapView.onCreate(savedInstanceState);
+        binding.mapView.getMapAsync(mapLibreMap -> {
+            if (binding == null) return;
+            map = mapLibreMap;
+            map.setStyle(new Style.Builder().fromUri(STYLE_URL), this::onStyleLoaded);
+        });
     }
 
-    @Override
-    public void onMapReady(@NonNull GoogleMap googleMap) {
-        mMap = googleMap;
-        mMap.getUiSettings().setMapToolbarEnabled(false);
-        mMap.getUiSettings().setMyLocationButtonEnabled(true);
+    private void onStyleLoaded(@NonNull Style style) {
+        if (binding == null || map == null) return;
+        mapStyle = style;
 
-        // Build icon here — Map SDK is fully initialised at this point
-        BitmapDescriptor icon = buildMarkerIcon();
+        Bitmap pin = buildMarkerBitmap();
+        if (pin != null) style.addImage(PIN_IMAGE_ID, pin);
+        style.addSource(new GeoJsonSource(SOURCE_ID));
+        style.addLayer(new SymbolLayer(LAYER_ID, SOURCE_ID).withProperties(
+                PropertyFactory.iconImage(PIN_IMAGE_ID),
+                PropertyFactory.iconAnchor(Property.ICON_ANCHOR_BOTTOM),
+                PropertyFactory.iconAllowOverlap(true),
+                PropertyFactory.iconIgnorePlacement(true)));
 
-        mMap.setOnMarkerClickListener(marker -> {
-            Restaurant restaurant = (Restaurant) marker.getTag();
+        map.addOnMapClickListener(point -> {
+            if (map == null) return false;
+            PointF screenPoint = map.getProjection().toScreenLocation(point);
+            List<Feature> features = map.queryRenderedFeatures(screenPoint, LAYER_ID);
+            if (features.isEmpty()) return false;
+
+            Restaurant restaurant = restaurantsById.get(features.get(0).getStringProperty(PROP_ID));
             if (restaurant != null) {
                 RestaurantBottomSheetFragment.newInstance(restaurant)
                         .show(getChildFragmentManager(), "restaurant_sheet");
@@ -97,16 +131,14 @@ public class MapFragment extends Fragment implements OnMapReadyCallback {
             return true;
         });
 
-        // Draw any restaurants already loaded (e.g. from the Home tab)
+        // Draw any restaurants already loaded (e.g. from the Home tab), then observe future updates
         List<Restaurant> existing = viewModel.restaurants.getValue();
         if (existing != null && !existing.isEmpty()) {
-            drawMarkers(existing, icon);
+            drawMarkers(existing);
         }
-
-        // Observe future restaurant updates (e.g. after fetch completes)
         viewModel.restaurants.observe(getViewLifecycleOwner(), restaurants -> {
-            if (restaurants != null && !restaurants.isEmpty() && mMap != null) {
-                drawMarkers(restaurants, icon);
+            if (restaurants != null && !restaurants.isEmpty()) {
+                drawMarkers(restaurants);
             }
         });
 
@@ -121,24 +153,14 @@ public class MapFragment extends Fragment implements OnMapReadyCallback {
         }
     }
 
+    @SuppressLint("MissingPermission") // guarded by hasLocationPermission()
     private void fetchLocation() {
-        if (mMap == null) return;
-        try {
-            mMap.setMyLocationEnabled(true);
-        } catch (SecurityException ignored) {}
+        if (map == null || mapStyle == null || !hasLocationPermission()) return;
 
-        if (ActivityCompat.checkSelfPermission(requireContext(), Manifest.permission.ACCESS_FINE_LOCATION) != PackageManager.PERMISSION_GRANTED && ActivityCompat.checkSelfPermission(requireContext(), Manifest.permission.ACCESS_COARSE_LOCATION) != PackageManager.PERMISSION_GRANTED) {
-            // TODO: Consider calling
-            //    ActivityCompat#requestPermissions
-            // here to request the missing permissions, and then overriding
-            //   public void onRequestPermissionsResult(int requestCode, String[] permissions,
-            //                                          int[] grantResults)
-            // to handle the case where the user grants the permission. See the documentation
-            // for ActivityCompat#requestPermissions for more details.
-            return;
-        }
+        enableLocationComponent();
+
         fusedLocationClient.getLastLocation().addOnCompleteListener(task -> {
-            if (!isAdded() || mMap == null) return;
+            if (!isAdded() || map == null) return;
             double lat, lng;
             if (task.isSuccessful() && task.getResult() != null) {
                 lat = task.getResult().getLatitude();
@@ -147,23 +169,37 @@ public class MapFragment extends Fragment implements OnMapReadyCallback {
                 lat = 6.5244;
                 lng = 3.3792;
             }
-            mMap.animateCamera(CameraUpdateFactory.newLatLngZoom(new LatLng(lat, lng), 13f));
+            map.animateCamera(CameraUpdateFactory.newLatLngZoom(new LatLng(lat, lng), 13));
             viewModel.fetchNearbyRestaurants(lat, lng);
         });
     }
 
-    private void drawMarkers(List<Restaurant> restaurants, BitmapDescriptor icon) {
-        mMap.clear();
+    @SuppressLint("MissingPermission") // only called after a permission check
+    private void enableLocationComponent() {
+        LocationComponent locationComponent = map.getLocationComponent();
+        if (locationComponent.isLocationComponentActivated()) return;
+        locationComponent.activateLocationComponent(
+                LocationComponentActivationOptions.builder(requireContext(), mapStyle).build());
+        locationComponent.setLocationComponentEnabled(true);
+        locationComponent.setCameraMode(CameraMode.NONE);
+        locationComponent.setRenderMode(RenderMode.NORMAL);
+    }
+
+    private void drawMarkers(List<Restaurant> restaurants) {
+        if (mapStyle == null) return;
+        GeoJsonSource source = mapStyle.getSourceAs(SOURCE_ID);
+        if (source == null) return;
+
+        restaurantsById.clear();
+        List<Feature> features = new ArrayList<>();
         for (Restaurant restaurant : restaurants) {
-            LatLng position = new LatLng(restaurant.latitude(), restaurant.longitude());
-            Marker marker = mMap.addMarker(new MarkerOptions()
-                    .position(position)
-                    .title(restaurant.name())
-                    .icon(icon));
-            if (marker != null) {
-                marker.setTag(restaurant);
-            }
+            restaurantsById.put(restaurant.id(), restaurant);
+            Feature feature = Feature.fromGeometry(
+                    Point.fromLngLat(restaurant.longitude(), restaurant.latitude()));
+            feature.addStringProperty(PROP_ID, restaurant.id());
+            features.add(feature);
         }
+        source.setGeoJson(FeatureCollection.fromFeatures(features));
     }
 
     private boolean hasLocationPermission() {
@@ -173,11 +209,10 @@ public class MapFragment extends Fragment implements OnMapReadyCallback {
                         == PackageManager.PERMISSION_GRANTED;
     }
 
-    private BitmapDescriptor buildMarkerIcon() {
+    @Nullable
+    private Bitmap buildMarkerBitmap() {
         Drawable drawable = AppCompatResources.getDrawable(requireContext(), R.drawable.ic_restaurant_pin);
-        if (drawable == null) {
-            return BitmapDescriptorFactory.defaultMarker(BitmapDescriptorFactory.HUE_RED);
-        }
+        if (drawable == null) return null;
         float density = getResources().getDisplayMetrics().density;
         int width = Math.round(32 * density);
         int height = Math.round(44 * density);
@@ -185,13 +220,48 @@ public class MapFragment extends Fragment implements OnMapReadyCallback {
         Canvas canvas = new Canvas(bitmap);
         drawable.setBounds(0, 0, width, height);
         drawable.draw(canvas);
-        return BitmapDescriptorFactory.fromBitmap(bitmap);
+        return bitmap;
+    }
+
+    // MapView lifecycle forwarding
+
+    @Override
+    public void onStart() {
+        super.onStart();
+        if (binding != null) binding.mapView.onStart();
+    }
+
+    @Override
+    public void onResume() {
+        super.onResume();
+        if (binding != null) binding.mapView.onResume();
+    }
+
+    @Override
+    public void onPause() {
+        if (binding != null) binding.mapView.onPause();
+        super.onPause();
+    }
+
+    @Override
+    public void onStop() {
+        if (binding != null) binding.mapView.onStop();
+        super.onStop();
+    }
+
+    @Override
+    public void onSaveInstanceState(@NonNull Bundle outState) {
+        super.onSaveInstanceState(outState);
+        if (binding != null) binding.mapView.onSaveInstanceState(outState);
     }
 
     @Override
     public void onDestroyView() {
-        super.onDestroyView();
+        if (binding != null) binding.mapView.onDestroy();
+        map = null;
+        mapStyle = null;
+        restaurantsById.clear();
         binding = null;
-        mMap = null;
+        super.onDestroyView();
     }
 }

@@ -25,4 +25,10 @@
     <string name="no_favourites">No favourites yet.\nTap the heart on a restaurant to save it here.</string>
     <string name="rating_format">⭐ %.1f</string>
     <string name="view_details">View Details</string>
+    <string name="place_details_image_content_description">Restaurant photo</string>
+    <string name="no_phone_available">No phone number available</string>
+    <string name="no_website_available">No website available</string>
+    <string name="opening_hours_format">Hours: %1$s</string>
+    <string name="no_opening_hours_available">Opening hours not available</string>
+    <string name="no_description_available">No additional details available</string>
 </resources>
