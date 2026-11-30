@@ -1,40 +1,51 @@
 package com.kimikevin.eatsplorer.data.mapper;
 
-import com.kimikevin.eatsplorer.BuildConfig;
-import com.kimikevin.eatsplorer.data.remote.model.NearbySearchResponse;
+import com.kimikevin.eatsplorer.data.remote.model.GeoapifyPlace;
 import com.kimikevin.eatsplorer.model.Restaurant;
 
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Locale;
 
 public class RestaurantMapper {
-    private static final String API_KEY = BuildConfig.GOOGLE_MAPS_API_KEY;
+    private static final String DEFAULT_CATEGORY = "Restaurant";
 
-    public static List<Restaurant> mapToDomain(List<NearbySearchResponse.PlaceSummary> apiList) {
+    public static List<Restaurant> mapToDomain(List<GeoapifyPlace> apiList) {
         List<Restaurant> domainList = new ArrayList<>();
 
         if (apiList == null) return domainList;
 
-        for (NearbySearchResponse.PlaceSummary item : apiList) {
-            String name = (item.getDisplayName() != null) ? item.getDisplayName().text : "Unknown Restaurant";
-            String category = (item.getPrimaryTypeDisplayName() != null) ? item.getPrimaryTypeDisplayName().text : "Restaurant";
-            
-            String photo = null;
-            if (item.getPhotos() != null && !item.getPhotos().isEmpty()) {
-                String photoName = item.getPhotos().get(0).name;
-                // Construct the full URL for Glide
-                photo = String.format("https://places.googleapis.com/v1/%s/media?key=%s&maxHeightPx=400&maxWidthPx=400", 
-                        photoName, API_KEY);
-            }
-            
-            double rating = (item.getRating() != null) ? item.getRating() : 0.0;
-            String address = (item.getFormattedAddress() != null) ? item.getFormattedAddress() : "Unknown Address";
-            double latitude = (item.getLocation() != null) ? item.getLocation().latitude : 0.0;
-            double longitude = (item.getLocation() != null) ? item.getLocation().longitude : 0.0;
+        for (GeoapifyPlace item : apiList) {
+            if (item.getPlaceId() == null || isBlank(item.getName())) continue;
 
+            String address = !isBlank(item.getAddressLine2()) ? item.getAddressLine2()
+                    : !isBlank(item.getFormatted()) ? item.getFormatted()
+                    : "Unknown Address";
 
-            domainList.add(new Restaurant(item.getId(), name, category, photo, rating, address, latitude, longitude));
+            // Geoapify doesn't provide photos or ratings
+            domainList.add(new Restaurant(item.getPlaceId(), item.getName(),
+                    formatCuisine(item.getCuisine()), null, 0.0, address,
+                    item.getLat(), item.getLon()));
         }
         return domainList;
+    }
+
+    /**
+     * Turns an OSM cuisine value like "pizza;italian" or "fast_food" into "Pizza, Italian" / "Fast food".
+     */
+    static String formatCuisine(String cuisine) {
+        if (isBlank(cuisine)) return DEFAULT_CATEGORY;
+
+        List<String> parts = new ArrayList<>();
+        for (String raw : cuisine.split(";")) {
+            String part = raw.trim().replace('_', ' ');
+            if (part.isEmpty()) continue;
+            parts.add(part.substring(0, 1).toUpperCase(Locale.ROOT) + part.substring(1));
+        }
+        return parts.isEmpty() ? DEFAULT_CATEGORY : String.join(", ", parts);
+    }
+
+    private static boolean isBlank(String s) {
+        return s == null || s.trim().isEmpty();
     }
 }

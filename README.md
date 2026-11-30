@@ -3,10 +3,11 @@
 ![Android](https://img.shields.io/badge/Android-3DDC84?style=for-the-badge&logo=android&logoColor=white)
 ![Java](https://img.shields.io/badge/Java-17-ED8B00?style=for-the-badge&logo=openjdk&logoColor=white)
 ![XML](https://img.shields.io/badge/UI-XML_Views-blue?style=for-the-badge&logo=android)
-![Google Maps](https://img.shields.io/badge/Google_Maps-4285F4?style=for-the-badge&logo=google-maps&logoColor=white)
+![Geoapify](https://img.shields.io/badge/Geoapify-1E88E5?style=for-the-badge&logo=openstreetmap&logoColor=white)
+![MapLibre](https://img.shields.io/badge/MapLibre-396CB2?style=for-the-badge&logo=maplibre&logoColor=white)
 
 > **Eat. Explore. Repeat.**
-> An Android application that helps users discover "hidden gem" restaurants based on vibe and mood, featuring a cost-optimized implementation of the Google Places API.
+> An Android application that helps users discover "hidden gem" restaurants based on vibe and mood, powered by the Geoapify Places API and OpenStreetMap data.
 
 ---
 
@@ -21,9 +22,8 @@ It features a **"Spin the Wheel"** decision-maker for groups and uses a smart da
 - **Vibe-First Search:** Filter restaurants by mood (Romantic, Quiet, Lively) rather than just "Italian" or "Burgers."
 - **Spin the Wheel:** Can't decide? The app randomly selects a highly-rated nearby spot for you.
 - **Local Favorites:** Save your top picks directly to your device for offline access using a Room database.
-- **Smart Map Exploration:** Interactive Google Maps integration to view spots around you.
+- **Smart Map Exploration:** Interactive MapLibre map with Geoapify tiles to view spots around you.
 - **Instant Details:** Tap a card to reveal contact info (phone, website, opening hours) on demand.
-- **Data Saver Mode:** Uses Google API Field Masking to reduce data usage and keep API costs low.
 - **Onboarding Flow:** First-launch walkthrough featuring **ViewPager2** with a **Dots Indicator**.
 
 ---
@@ -57,7 +57,7 @@ com.kimikevin.eatsplorer
     ├── detail/                   # Place detail screens and logic
     ├── favorites/                # Saved restaurants UI and logic
     ├── home/                     # Main search and wheel-spin logic
-    ├── map/                      # Google Maps integration
+    ├── map/                      # MapLibre map integration
     └── onboarding/               # First-launch experience and splash
 ```
 
@@ -73,13 +73,12 @@ com.kimikevin.eatsplorer
 | **Local Database** | Room | SQLite object mapping for local favorites |
 | **Preferences** | DataStore + RxJava | Reactive data storage for user preferences |
 | **Navigation** | Navigation Component 2.9.8 | Fragment-based navigation with Safe Args |
-| **Network** | Retrofit 3.0.0 + OkHttp 5.4.0 | Google Places API (New) integration |
+| **Network** | Retrofit 3.0.0 + OkHttp 5.5.0 | Geoapify Places & Place Details APIs |
 | **Image Loading** | Glide 5.0.9 | Efficient image fetching and caching |
 | **Onboarding** | ViewPager2 + DotsIndicator | Smooth walkthrough experience |
-| **Maps** | Google Maps SDK 20.0.0 | Native map rendering and interaction |
+| **Maps** | MapLibre Android SDK 13.8.0 | Vector map rendering with Geoapify map tiles |
 | **Location** | Play Services Location 21.4.0 | GPS and network-based positioning |
 | **Splash Screen** | AndroidX SplashScreen 1.2.0 | Standardized launch experience |
-| **API Security** | Secrets Gradle Plugin 2.0.1 | Secure API key management |
 
 ---
 
@@ -89,16 +88,16 @@ com.kimikevin.eatsplorer
 
 - [Android Studio Meerkat](https://developer.android.com/studio) or newer.
 - **JDK 17**.
-- A Google Cloud Platform account with the **Places API (New)** and **Maps SDK for Android** enabled.
+- A free [Geoapify](https://myprojects.geoapify.com/) account and API key (used for both the Places API and map tiles).
 
 ### API Key Configuration
 
 1. Open (or create) `local.properties` in the project root.
-2. Add your Google API key:
+2. Add your Geoapify API key:
    ```properties
-   GMP_KEY="YOUR_ACTUAL_API_KEY"
+   API_KEY=YOUR_GEOAPIFY_API_KEY
    ```
-3. The Secrets Gradle Plugin reads this key and injects it into `BuildConfig` and `AndroidManifest.xml` automatically.
+3. `app/build.gradle` reads this key and exposes it as `BuildConfig.GEOAPIFY_API_KEY`.
 
 ---
 
