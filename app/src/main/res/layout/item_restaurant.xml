@@ -54,7 +54,6 @@
             android:ellipsize="end"
             android:maxLines="1"
             android:textAppearance="?attr/textAppearanceTitleMedium"
-            android:textColor="@color/white"
             android:textStyle="bold"
             app:layout_constraintBottom_toTopOf="@+id/tv_restaurant_category"
             app:layout_constraintEnd_toEndOf="parent"
@@ -70,7 +69,6 @@
             android:ellipsize="end"
             android:maxLines="1"
             android:textAppearance="?attr/textAppearanceBodySmall"
-            android:textColor="@color/white"
             app:layout_constraintBottom_toTopOf="@+id/tv_restaurant_rating"
             app:layout_constraintEnd_toEndOf="parent"
             app:layout_constraintStart_toStartOf="parent" />
@@ -84,7 +82,6 @@
             android:drawablePadding="4dp"
             android:gravity="center_vertical"
             android:textAppearance="?attr/textAppearanceLabelMedium"
-            android:textColor="@color/white"
             app:layout_constraintBottom_toBottomOf="parent"
             app:layout_constraintStart_toStartOf="parent" />
 

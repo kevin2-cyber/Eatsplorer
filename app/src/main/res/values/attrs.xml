@@ -1,0 +1,10 @@
+<resources>
+    <attr name="colorRedRibbon" format="color" />
+    <attr name="colorOnRedRibbon" format="color" />
+    <attr name="colorRedRibbonContainer" format="color" />
+    <attr name="colorOnRedRibbonContainer" format="color" />
+    <attr name="colorBlueVogue" format="color" />
+    <attr name="colorOnBlueVogue" format="color" />
+    <attr name="colorBlueVogueContainer" format="color" />
+    <attr name="colorOnBlueVogueContainer" format="color" />
+</resources>
