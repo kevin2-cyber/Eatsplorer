@@ -121,6 +121,7 @@
         android:layout_height="?attr/actionBarSize"
         android:background="@android:color/transparent"
         app:layout_constraintTop_toTopOf="parent"
+        app:menu="@menu/detail_app_bar_menu"
         app:navigationIcon="@drawable/ic_back"
         app:navigationIconTint="@android:color/white" />
 
