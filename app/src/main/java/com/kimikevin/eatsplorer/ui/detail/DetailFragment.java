@@ -10,8 +10,6 @@ import android.widget.Toast;
 
 import androidx.annotation.NonNull;
 import androidx.annotation.Nullable;
-import androidx.core.view.ViewCompat;
-import androidx.core.view.WindowInsetsCompat;
 import androidx.fragment.app.Fragment;
 import androidx.lifecycle.ViewModelProvider;
 import androidx.navigation.Navigation;
@@ -33,9 +31,6 @@ import dagger.hilt.android.AndroidEntryPoint;
 @AndroidEntryPoint
 public class DetailFragment extends Fragment {
 
-//    /** How far (in dp) to pull the toolbar up into the status bar area. */
-//    private static final float TOOLBAR_TOP_OFFSET_DP = 11f;
-
     private FragmentDetailBinding binding;
     private DetailViewModel viewModel;
     private Restaurant restaurant;
@@ -50,14 +45,6 @@ public class DetailFragment extends Fragment {
     @Override
     public void onViewCreated(@NonNull View view, @Nullable Bundle savedInstanceState) {
         super.onViewCreated(view, savedInstanceState);
-
-//        // Apply window insets to toolbar to account for status bar
-//        ViewCompat.setOnApplyWindowInsetsListener(binding.toolbar, (v, insets) -> {
-//            int statusBarHeight = insets.getInsets(WindowInsetsCompat.Type.statusBars()).top;
-//            int offsetPx = Math.round(TOOLBAR_TOP_OFFSET_DP * v.getResources().getDisplayMetrics().density);
-//            v.setPadding(0, Math.max(0, statusBarHeight - offsetPx), 0, 0);
-//            return insets;
-//        });
 
         binding.toolbar.setNavigationOnClickListener(v -> Navigation.findNavController(v).navigateUp());
 
