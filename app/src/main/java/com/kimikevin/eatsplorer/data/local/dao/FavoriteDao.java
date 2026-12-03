@@ -25,4 +25,7 @@ public interface FavoriteDao {
 
     @Query("SELECT COUNT(*) FROM favorites WHERE id = :id")
     int exists(String id);
+
+    @Query("SELECT EXISTS(SELECT 1 FROM favorites WHERE id = :id)")
+    LiveData<Boolean> observeIsFavorite(String id);
 }

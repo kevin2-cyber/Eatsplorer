@@ -29,7 +29,7 @@
         android:layout_marginBottom="160dp"
         android:textAlignment="center"
         android:textAppearance="@style/TextAppearance.Material3.BodyMedium"
-        android:textColor="@color/white"
+        android:textColor="@color/md_theme_onPrimaryFixedVariant_mediumContrast"
         app:layout_constraintBottom_toBottomOf="parent"
         app:layout_constraintEnd_toEndOf="parent"
         app:layout_constraintStart_toStartOf="parent" />
@@ -43,7 +43,7 @@
         android:layout_marginBottom="12dp"
         android:textAlignment="center"
         android:textAppearance="@style/TextAppearance.Material3.HeadlineSmall"
-        android:textColor="@color/white"
+        android:textColor="@color/md_theme_onPrimaryFixedVariant_mediumContrast"
         android:textStyle="bold"
         app:layout_constraintBottom_toTopOf="@+id/tv_onboarding_body"
         app:layout_constraintEnd_toEndOf="parent"

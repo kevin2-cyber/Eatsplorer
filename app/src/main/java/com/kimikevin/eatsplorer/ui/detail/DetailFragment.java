@@ -3,14 +3,13 @@ package com.kimikevin.eatsplorer.ui.detail;
 import android.graphics.drawable.Drawable;
 import android.os.Bundle;
 import android.view.LayoutInflater;
+import android.view.MenuItem;
 import android.view.View;
 import android.view.ViewGroup;
 import android.widget.Toast;
 
 import androidx.annotation.NonNull;
 import androidx.annotation.Nullable;
-import androidx.core.view.ViewCompat;
-import androidx.core.view.WindowInsetsCompat;
 import androidx.fragment.app.Fragment;
 import androidx.lifecycle.ViewModelProvider;
 import androidx.navigation.Navigation;
@@ -32,9 +31,6 @@ import dagger.hilt.android.AndroidEntryPoint;
 @AndroidEntryPoint
 public class DetailFragment extends Fragment {
 
-    /** How far (in dp) to pull the toolbar up into the status bar area. */
-    private static final float TOOLBAR_TOP_OFFSET_DP = 11f;
-
     private FragmentDetailBinding binding;
     private DetailViewModel viewModel;
     private Restaurant restaurant;
@@ -50,14 +46,6 @@ public class DetailFragment extends Fragment {
     public void onViewCreated(@NonNull View view, @Nullable Bundle savedInstanceState) {
         super.onViewCreated(view, savedInstanceState);
 
-        // Apply window insets to toolbar to account for status bar
-        ViewCompat.setOnApplyWindowInsetsListener(binding.toolbar, (v, insets) -> {
-            int statusBarHeight = insets.getInsets(WindowInsetsCompat.Type.statusBars()).top;
-            int offsetPx = Math.round(TOOLBAR_TOP_OFFSET_DP * v.getResources().getDisplayMetrics().density);
-            v.setPadding(0, Math.max(0, statusBarHeight - offsetPx), 0, 0);
-            return insets;
-        });
-
         binding.toolbar.setNavigationOnClickListener(v -> Navigation.findNavController(v).navigateUp());
 
         viewModel = new ViewModelProvider(this).get(DetailViewModel.class);
@@ -68,8 +56,16 @@ public class DetailFragment extends Fragment {
 
         if (restaurant != null) {
             setupInitialUI();
-            viewModel.fetchRestaurantDetails(restaurant.id());
+            viewModel.setRestaurant(restaurant);
         }
+
+        binding.toolbar.setOnMenuItemClickListener(item -> {
+            if (item.getItemId() == R.id.action_favorite) {
+                viewModel.toggleFavorite();
+                return true;
+            }
+            return false;
+        });
 
         observeViewModel();
     }
@@ -121,6 +117,14 @@ public class DetailFragment extends Fragment {
                     binding.pbDetail.setVisibility(View.GONE);
                 }
             }
+        });
+
+        viewModel.isFavorite.observe(getViewLifecycleOwner(), isFavorite -> {
+            MenuItem favoriteItem = binding.toolbar.getMenu().findItem(R.id.action_favorite);
+            if (favoriteItem == null) return;
+            boolean fav = Boolean.TRUE.equals(isFavorite);
+            favoriteItem.setIcon(fav ? R.drawable.ic_favorite : R.drawable.ic_favorite_border);
+            favoriteItem.setTitle(fav ? R.string.remove_from_favorites : R.string.add_to_favorites);
         });
 
         viewModel.errorMessage.observe(getViewLifecycleOwner(), error -> {

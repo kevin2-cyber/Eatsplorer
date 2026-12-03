@@ -12,7 +12,9 @@ import java.util.concurrent.ExecutorService;
 import java.util.concurrent.Executors;
 
 import javax.inject.Inject;
+import javax.inject.Singleton;
 
+@Singleton
 public class FavoriteRepository {
 
     private final FavoriteDao dao;
@@ -33,6 +35,11 @@ public class FavoriteRepository {
 
     public void removeFavorite(Restaurant restaurant) {
         executor.execute(() -> dao.delete(FavoriteRestaurant.fromRestaurant(restaurant)));
+    }
+
+    /** Emits whenever the favourite state of {@code id} changes, from any screen. */
+    public LiveData<Boolean> observeIsFavorite(String id) {
+        return dao.observeIsFavorite(id);
     }
 
     public void isFavorite(String id, IsFavoriteCallback callback) {

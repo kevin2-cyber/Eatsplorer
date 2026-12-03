@@ -143,8 +143,8 @@ public class OnboardingFragment extends Fragment {
         LinearLayout.LayoutParams params = (LinearLayout.LayoutParams) binding.nextBtn.getLayoutParams();
 
         // Define the target colors based on the state
-        int targetBgColor = isLastPage ? ContextCompat.getColor(requireContext(), R.color.white) : Color.TRANSPARENT;
-        int targetTextColor = isLastPage ? Color.BLACK : ContextCompat.getColor(requireContext(), R.color.white);
+        int targetBgColor = isLastPage ? ContextCompat.getColor(requireContext(), R.color.md_theme_onPrimaryFixedVariant_mediumContrast) : Color.TRANSPARENT;
+        int targetTextColor = isLastPage ? Color.BLACK : ContextCompat.getColor(requireContext(), R.color.md_theme_onPrimaryFixedVariant_mediumContrast);
 
         // Grab the current colors so the animation starts exactly where the user is
         int currentBgColor = binding.nextBtn.getBackgroundTintList() != null
@@ -160,7 +160,7 @@ public class OnboardingFragment extends Fragment {
 
             params.width = (int) (280 * getResources().getDisplayMetrics().density);
 
-            binding.nextBtn.setBackgroundTintList(ColorStateList.valueOf(ContextCompat.getColor(requireContext(), R.color.white)));
+            binding.nextBtn.setBackgroundTintList(ColorStateList.valueOf(ContextCompat.getColor(requireContext(), R.color.md_theme_onPrimaryFixedVariant_mediumContrast)));
             binding.nextBtn.setTextColor(Color.BLACK);
             binding.nextBtn.setStrokeWidth(0);
             binding.nextBtn.setTextAppearance(R.style.TextAppearance_Eatsplorer_Onboarding_Solid);
@@ -173,7 +173,7 @@ public class OnboardingFragment extends Fragment {
             params.width = (int) (140 * getResources().getDisplayMetrics().density);
 
             binding.nextBtn.setBackgroundTintList(ColorStateList.valueOf(Color.TRANSPARENT));
-            binding.nextBtn.setTextColor(ContextCompat.getColor(requireContext(), R.color.white));
+            binding.nextBtn.setTextColor(ContextCompat.getColor(requireContext(), R.color.md_theme_onPrimaryFixedVariant_mediumContrast));
             binding.nextBtn.setStrokeWidth((int) (1 * getResources().getDisplayMetrics().density));
             binding.nextBtn.setTextAppearance(R.style.TextAppearance_Eatsplorer_Onboarding_Outlined);
         }
