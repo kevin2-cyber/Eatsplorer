@@ -5,6 +5,5 @@
     <item android:id="@+id/action_favorite"
         android:icon="@drawable/ic_favorite_border"
         android:title="Favorite"
-        app:iconTint="?attr/colorOnSurface"
         app:showAsAction="ifRoom"/>
 </menu>

@@ -3,6 +3,7 @@ package com.kimikevin.eatsplorer.ui.detail;
 import android.graphics.drawable.Drawable;
 import android.os.Bundle;
 import android.view.LayoutInflater;
+import android.view.MenuItem;
 import android.view.View;
 import android.view.ViewGroup;
 import android.widget.Toast;
@@ -68,8 +69,16 @@ public class DetailFragment extends Fragment {
 
         if (restaurant != null) {
             setupInitialUI();
-            viewModel.fetchRestaurantDetails(restaurant.id());
+            viewModel.setRestaurant(restaurant);
         }
+
+        binding.toolbar.setOnMenuItemClickListener(item -> {
+            if (item.getItemId() == R.id.action_favorite) {
+                viewModel.toggleFavorite();
+                return true;
+            }
+            return false;
+        });
 
         observeViewModel();
     }
@@ -121,6 +130,14 @@ public class DetailFragment extends Fragment {
                     binding.pbDetail.setVisibility(View.GONE);
                 }
             }
+        });
+
+        viewModel.isFavorite.observe(getViewLifecycleOwner(), isFavorite -> {
+            MenuItem favoriteItem = binding.toolbar.getMenu().findItem(R.id.action_favorite);
+            if (favoriteItem == null) return;
+            boolean fav = Boolean.TRUE.equals(isFavorite);
+            favoriteItem.setIcon(fav ? R.drawable.ic_favorite : R.drawable.ic_favorite_border);
+            favoriteItem.setTitle(fav ? R.string.remove_from_favorites : R.string.add_to_favorites);
         });
 
         viewModel.errorMessage.observe(getViewLifecycleOwner(), error -> {
